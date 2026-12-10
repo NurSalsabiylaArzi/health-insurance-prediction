@@ -1,0 +1,47 @@
+import random
+from locust import HttpUser, task, between
+
+
+class InsuranceApiUser(HttpUser):
+    wait_time = between(0.1, 0.5)
+
+    @task(3)
+    def predict_endpoint(self):
+        payload = {
+            "age": random.randint(18, 64),
+            "sex": random.choice(["male", "female"]),
+            "bmi": round(random.uniform(18, 45), 2),
+            "children": random.randint(0, 5),
+            "smoker": random.choice(["yes", "no"]),
+            "region": random.choice([
+                "northeast", "northwest",
+                "southeast", "southwest"
+            ])
+        }
+
+        with self.client.post(
+            "/predict",
+            json=payload,
+            catch_response=True
+        ) as response:
+
+            if response.status_code != 200:
+                response.failure(
+                    f"HTTP {response.status_code}"
+                )
+            else:
+                try:
+                    result = response.json()
+
+                    if "estimated_charge" not in result:
+                        response.failure(
+                            "Hasil prediksi tidak ditemukan"
+                        )
+                except ValueError:
+                    response.failure(
+                        "Respons JSON tidak valid"
+                    )
+
+    @task(1)
+    def health_check_endpoint(self):
+        self.client.get("/")
