@@ -38,12 +38,45 @@ Target prediksi: charges (biaya asuransi kesehatan).
 
 ## Machine Learning Model
 
-Random Forest Regressor.
+- Algorithm: Random Forest Regressor
+- Number of trees: 300
+- Random state: 42
+- Training and testing split: 80:20
 
-Evaluation metrics:
-- Mean Absolute Error (MAE)
-- Root Mean Squared Error (RMSE)
-- R-Squared (R²)
+## Dataset Summary
+
+- Original dataset: 1,338 records
+- After data cleaning: 1,337 records
+- Training data: 1,069 records
+- Testing data: 268 records
+
+## Model Evaluation
+
+| Evaluation Metric | Result |
+|---|---:|
+| MAE | 2,548.33 |
+| RMSE | 4,624.99 |
+| R² Score | 0.8836 |
+
+The model explains approximately 88.36% of the variance
+in insurance charges on the test dataset.
+
+## Load Testing Results
+
+Performance testing was conducted using Locust with
+100 virtual users and three FastAPI replicas.
+
+| Performance Metric | Before Optimization | After Optimization |
+|---|---:|---:|
+| CPU Limit per Replica | 0.50 Core | 1.00 Core |
+| Average Prediction Response | 2,154.42 ms | 1,092.10 ms |
+| P95 Response Time (Prediction) | 7,600 ms | 2,800 ms |
+| Throughput | 42.44 RPS | 78.54 RPS |
+| Failure Rate | 0% | 0% |
+
+CPU resource optimization reduced the P95 prediction
+response time by approximately 63.16% and improved
+overall API throughput.
 
 ## Technologies Used
 
